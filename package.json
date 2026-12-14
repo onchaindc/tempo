@@ -1,0 +1,24 @@
+{
+  "name": "breathboard",
+  "version": "0.1.0",
+  "description": "A webcam breath switch - sip-and-puff-style computer control with nothing but a camera. Presage SmartSpectra SDK Challenge Round Two entry.",
+  "main": "main.js",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/build.mjs && electron .",
+    "harness": "node harness/run.mjs",
+    "test": "node harness/run.mjs"
+  },
+  "dependencies": {
+    "@smartspectra/node-sdk": "latest"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "esbuild": "^0.25.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

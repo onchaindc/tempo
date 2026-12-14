@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BreathBoard — write with your breath</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <video id="camera" autoplay playsinline muted></video>
+
+  <header>
+    <div id="brand">BreathBoard</div>
+    <div id="status-line">starting</div>
+    <button id="settings-btn" title="Settings">Settings</button>
+  </header>
+
+  <main>
+    <!-- Landing / setup -->
+    <section id="panel-landing" class="panel">
+      <h1>Write with your breath.</h1>
+      <p class="lede">
+        A sip-and-puff switch costs roughly $180&ndash;$800 and straps a tube to your
+        face. BreathBoard does the same job with the camera you already own: hold your
+        breath for a moment to click, an auto-scanning keyboard steps itself, and word
+        prediction does the fast work.
+      </p>
+      <p class="fineprint">
+        Alternative input method. Not a medical device. Not yet tested with users who
+        have disabilities. The false-trigger rate from our detector test harness is
+        published in the README &mdash; and the SDK&rsquo;s own quality checks are shown
+        on screen while you type.
+      </p>
+      <div class="landing-form">
+        <label for="api-key">SmartSpectra API key
+          <span class="hint">from physiology.presagetech.com &mdash; stays on this machine (localStorage)</span>
+        </label>
+        <input id="api-key" type="password" placeholder="paste API key" autocomplete="off" />
+        <button id="start-btn" class="primary">Calibrate &amp; start</button>
+        <div id="landing-error" class="error" hidden></div>
+      </div>
+    </section>
+
+    <!-- Calibration -->
+    <section id="panel-calibration" class="panel" hidden>
+      <h1>Calibrating&hellip;</h1>
+      <p class="lede">Breathe normally and sit still for <span id="calib-count">12</span>s. BreathBoard is learning your resting breath amplitude.</p>
+      <canvas id="wave-calib" width="1100" height="160"></canvas>
+    </section>
+
+    <!-- Typing -->
+    <section id="panel-typing" class="panel" hidden>
+      <div id="sentence">
+        <span id="sentence-text"></span><span id="caret">|</span>
+      </div>
+      <div id="grid"></div>
+    </section>
+
+    <!-- Sent -->
+    <section id="panel-sent" class="panel" hidden>
+      <h1>Sent.</h1>
+      <blockquote id="sent-message"></blockquote>
+      <div id="sent-stats" class="stats"></div>
+      <button id="again-btn" class="primary">Write another</button>
+    </section>
+  </main>
+
+  <aside id="hud">
+    <div class="hud-row">
+      <canvas id="wave-live" width="760" height="110"></canvas>
+      <div id="breath-bar-wrap"><div id="breath-bar"></div><span id="breath-label">breath</span></div>
+    </div>
+    <div class="hud-row hud-cards">
+      <div class="card"><span id="m-wpm">0.0</span><label>WPM</label></div>
+      <div class="card"><span id="m-selects">0</span><label>selections</label></div>
+      <div class="card"><span id="m-holds">0</span><label>holds</label></div>
+      <div class="card"><span id="m-sdk-qc">&mdash;</span><label>SDK quality</label></div>
+    </div>
+    <div id="sdk-validation" class="fineprint">SDK validation: waiting&hellip;</div>
+    <div id="event-log" class="fineprint"></div>
+  </aside>
+
+  <!-- Settings drawer -->
+  <div id="settings" hidden>
+    <h2>Settings</h2>
+    <label>Scan speed <span class="hint">ms per step (lower = faster)</span>
+      <input id="set-scan" type="number" min="500" max="2500" step="50" />
+    </label>
+    <label>Hold time <span class="hint">ms of breath hold to click</span>
+      <input id="set-hold" type="number" min="700" max="3000" step="100" />
+    </label>
+    <label class="check"><input id="set-words" type="checkbox" checked /> Word prediction row</label>
+    <button id="recal-btn">Recalibrate</button>
+    <button id="export-btn">Export session JSON</button>
+    <button id="close-settings">Close</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
