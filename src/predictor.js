@@ -4,8 +4,9 @@
 // from ~1-2 WPM to a sentence-per-minute demo.
 import { WORDS, STARTERS } from './words.js';
 
-const INDEX = WORDS.map((w, i) => ({ w, i }));
-const RANK = new Map(WORDS.map((w, i) => [w, i]));
+const RANK = new Map(WORDS.map((w, i) => [w, i])); // first occurrence wins
+// WORDS contains a few accidental duplicates; dedupe so suggestions never repeat.
+const INDEX = [...RANK.keys()].map((w) => ({ w, i: RANK.get(w) }));
 
 /** Returns up to n suggested words for the current fragment. */
 export function suggest(fragment, n = 4) {

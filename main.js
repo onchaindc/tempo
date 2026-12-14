@@ -1,8 +1,10 @@
 // Tempo - Electron main process (ESM).
-// Deliberately minimal: the SmartSpectra SDK runs in the RENDERER process
-// via its official Electron entry (@smartspectra/node-sdk/renderer), exactly
-// as documented. This file only creates the window and grants camera access.
+// The main process hosts the SmartSpectra engine: bindSmartSpectraIpc owns
+// one SDK instance per renderer connection (koffi/FFI runs HERE, never in
+// the sandboxed renderer). The renderer talks to it through the bundled
+// preload bridge (window.__smartspectraBridge).
 import { app, BrowserWindow, session } from 'electron';
+import { bindSmartSpectraIpc } from '@smartspectra/node-sdk/main';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -20,9 +22,21 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      preload: path.join(__dirname, 'dist', 'preload.cjs'),
     },
   });
   win.loadFile(path.join(__dirname, 'dist', 'index.html'));
+  // Surface renderer errors in the terminal (and verify the preload bridge
+  // landed) — makes launch problems debuggable without opening DevTools.
+  win.webContents.on('console-message', (event, level, message, line, sourceId) => {
+    if (level >= 2) console.error(`[renderer] ${message} (${sourceId}:${line})`);
+  });
+  win.webContents.on('did-finish-load', () => {
+    win.webContents
+      .executeJavaScript('String(typeof window.__smartspectraBridge)')
+      .then((t) => console.log(`[tempo] preload bridge: ${t}`))
+      .catch(() => {});
+  });
 }
 
 app.whenReady().then(() => {
@@ -32,6 +46,8 @@ app.whenReady().then(() => {
     callback(permission === 'media');
   });
   createWindow();
+  const win = BrowserWindow.getAllWindows()[0];
+  if (win) bindSmartSpectraIpc(win);
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });

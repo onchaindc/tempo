@@ -33,6 +33,7 @@ export class Scanner {
   }
 
   buildDom() {
+    this.root.innerHTML = ''; // rebuild-safe: no duplicate rows
     this.rows = [];
     for (let r = 0; r < LETTER_ROWS.length; r++) {
       const rowEl = document.createElement('div');
@@ -69,8 +70,6 @@ export class Scanner {
 
   setWordsEnabled(v) {
     this.wordsEnabled = v;
-    this.rows[0].forEach((c) => { c.el.style.visibility = v ? 'visible' : 'hidden'; });
-    if (!v) this.rows[0][4].el.style.visibility = 'visible'; // keep SEND
     this.refreshWords();
   }
 
@@ -81,7 +80,8 @@ export class Scanner {
     this.wordCells.forEach((c, i) => {
       c.label = sugg[i] || '';
       c.el.textContent = c.label;
-      c.el.style.visibility = this.wordsEnabled ? 'visible' : 'hidden';
+      // Empty chips are hidden so the scanner can never select them.
+      c.el.style.visibility = (this.wordsEnabled && c.label) ? 'visible' : 'hidden';
     });
     this.rows[0][4].el.style.visibility = 'visible'; // SEND always
   }

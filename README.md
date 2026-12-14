@@ -60,7 +60,7 @@ Latest results (`node harness/run.mjs`, detector config: hold 1600 ms, window 40
 ## Architecture
 
 ```
-main.js            Electron shell (window + camera permission), nothing else
+main.js            Electron shell: window, camera permission, SDK engine host (bindSmartSpectraIpc)
 src/app.js         orchestration: SDK lifecycle, calibration, state machine
 src/breath-extract.js   INTEGRATION SEAM — the only file with SDK data-shape assumptions
 src/breath-detector.js  pure hold detector (shared with the harness, zero deps)
@@ -72,7 +72,7 @@ src/metrics.js     WPM / selections / holds + JSON session export
 harness/run.mjs    synthetic-signal detector harness (CI-ready gate, see docs/ci.yml)
 ```
 
-The SDK integration follows the official Electron renderer example: `SmartSpectraSDK` from `@smartspectra/node-sdk/renderer` with `streamAvailable` → video element, `metrics` → `decodeMetrics` → breathing waveform, `validationStatus` → on-screen quality line, `error` → surfaced in the UI. If an SDK update changes the decoded metrics shape, the fix belongs in `src/breath-extract.js` and nowhere else.
+The SDK integration follows the official Electron pattern: `main.js` calls `bindSmartSpectraIpc(window)` so the native engine (koffi/FFI) runs **only in the main process**; the bundled preload bridge (`dist/preload.cjs`, sandbox-safe) exposes `window.__smartspectraBridge`; the renderer imports `SmartSpectraSDK` from `@smartspectra/node-sdk/renderer` (plus `decodeMetrics` from `@smartspectra/node-sdk/messages`) — never the core entry, which would drag koffi into the renderer bundle. API key and requested metrics pass from the renderer constructor options to the main-side SDK over that bridge. `metrics` → `decodeMetrics` → breathing waveform, `validationStatus` → on-screen quality line, `error` → surfaced in the UI. If an SDK update changes the decoded metrics shape, the fix belongs in `src/breath-extract.js` and nowhere else.
 
 ## Next steps
 

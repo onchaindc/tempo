@@ -61,6 +61,7 @@ export class Hud {
 
   validation(code, hint) {
     const c = code === null || code === undefined || code === 0 ? 'ok' : String(code);
+    this.validationEl.style.color = '';
     this.validationEl.textContent = `SDK validation: ${c}${hint ? ' — ' + hint : ''}`;
     this.qcEl.textContent = c === 'ok' ? 'ok' : String(c);
     this.qcEl.style.color = c === 'ok' ? 'var(--accent)' : 'var(--danger)';

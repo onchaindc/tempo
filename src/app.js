@@ -7,8 +7,13 @@
 //   sdk.on('validationStatus', (code, ts, hint) => ...)
 //   sdk.on('error', (code, msg, retryable) => ...)
 //   await sdk.start(); ... await sdk.stop(); sdk.destroy();
-import { SmartSpectraSDK } from '@smartspectra/node-sdk/renderer';
-import { breathingMetrics, cardioMetrics, decodeMetrics } from '@smartspectra/node-sdk';
+// Electron-safe SDK surfaces only: the renderer entry (class + metric
+// constants — no koffi/FFI machinery) and the pure-protobuf messages module
+// (decodeMetrics). The core entry '@smartspectra/node-sdk' pulls in the
+// native engine and must NEVER be imported from the renderer; the engine
+// runs in the main process (see main.js bindSmartSpectraIpc).
+import { SmartSpectraSDK, breathingMetrics, cardioMetrics } from '@smartspectra/node-sdk/renderer';
+import { decodeMetrics } from '@smartspectra/node-sdk/messages';
 
 import { BreathDetector } from './breath-detector.js';
 import { extractBreathing } from './breath-extract.js';
@@ -212,6 +217,8 @@ function startDemo() {
 
 window.addEventListener('keydown', (e) => {
   if (!state.demo || state.phase !== 'typing') return;
+  const tag = e.target && e.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return; // let settings fields type spaces
   if (e.code === 'Space') {
     e.preventDefault();
     if (!e.repeat) state.spaceDown = true;
@@ -261,6 +268,17 @@ $('again-btn').addEventListener('click', () => {
   state.hud.setStatus('typing');
 });
 
+// Back to start: switch between demo mode and the camera path without
+// restarting the app.
+$('home-btn').addEventListener('click', () => {
+  if (state.demoTimer) { clearInterval(state.demoTimer); state.demoTimer = null; }
+  state.demo = false;
+  state.spaceDown = false;
+  if (state.scanner) state.scanner.stop();
+  state.hud.setStatus('waiting for API key');
+  show('landing');
+});
+
 // settings drawer
 $('settings-btn').addEventListener('click', () => {
   $('set-scan').value = state.settings.scanMs;
@@ -275,7 +293,9 @@ $('set-scan').addEventListener('change', (e) => {
   saveSettings();
 });
 $('set-hold').addEventListener('change', (e) => {
-  state.settings.holdMs = Math.max(700, Math.min(3000, Number(e.target.value) || 1200));
+  // Floor 1200 ms: below the natural flat plateau of slow deep breathing,
+  // normal breaths start faking clicks (see harness scenario S5b).
+  state.settings.holdMs = Math.max(1200, Math.min(3000, Number(e.target.value) || 1600));
   state.detector && (state.detector.cfg.holdMs = state.settings.holdMs);
   saveSettings();
 });

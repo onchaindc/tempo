@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' blob:" />
   <title>Tempo — write with your breath</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -64,6 +65,7 @@
       <blockquote id="sent-message"></blockquote>
       <div id="sent-stats" class="stats"></div>
       <button id="again-btn" class="primary">Write another</button>
+      <button id="home-btn">Back to start</button>
     </section>
   </main>
 
@@ -88,8 +90,8 @@
     <label>Scan speed <span class="hint">ms per step (lower = faster)</span>
       <input id="set-scan" type="number" min="500" max="2500" step="50" />
     </label>
-    <label>Hold time <span class="hint">ms of breath hold to click</span>
-      <input id="set-hold" type="number" min="700" max="3000" step="100" />
+    <label>Hold time <span class="hint">ms of breath hold to click (min 1200 — lower fakes clicks)</span>
+      <input id="set-hold" type="number" min="1200" max="3000" step="100" />
     </label>
     <label class="check"><input id="set-words" type="checkbox" checked /> Word prediction row</label>
     <button id="recal-btn">Recalibrate</button>
