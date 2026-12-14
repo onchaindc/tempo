@@ -1,4 +1,4 @@
-// BreathBoard — breath hold detector (pure, dependency-free).
+// Tempo — breath hold detector (pure, dependency-free).
 // Runs identically in the Electron renderer and in the Node test harness.
 //
 // Input: samples of the SmartSpectra breathing waveform, { tUs, value }.

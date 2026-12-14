@@ -1,4 +1,4 @@
-// BreathBoard — detector test harness (pure Node, no dependencies).
+// Tempo — detector test harness (pure Node, no dependencies).
 //
 // Feeds scripted, synthetic breathing-waveform streams through the SAME
 // BreathDetector the app uses, and reports detection rates, false triggers,
@@ -213,7 +213,7 @@ results.push(runScenario('S7 holds + talking between', (t, holds) => {
 }));
 
 // ---------- report ----------
-console.log('BreathBoard detector harness — HoldDetector v1');
+console.log('Tempo detector harness — HoldDetector v1');
 console.log(`config: holdMs=${HOLD_MS} sampleMs=${SAMPLE_MS} seed=deterministic\n`);
 
 console.log(

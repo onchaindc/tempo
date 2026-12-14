@@ -1,4 +1,4 @@
-# BreathBoard
+# Tempo
 
 **Write with your breath.** A webcam breath switch: hold your breath to click, an auto-scanning keyboard steps itself, word prediction does the fast work — nothing but the camera you already own.
 
@@ -6,7 +6,7 @@ Entry for the **Presage SmartSpectra SDK Challenge — Round Two** (Best Accessi
 
 ## Why
 
-A sip-and-puff switch — the standard breath-controlled input for people with very limited movement — costs roughly **$180–$800** and straps a tube to the face. A normal camera can already measure breathing. BreathBoard asks the same physical gesture (a deliberate breath hold) and replaces the hardware with a $0 webcam.
+A sip-and-puff switch — the standard breath-controlled input for people with very limited movement — costs roughly **$180–$800** and straps a tube to the face. A normal camera can already measure breathing. Tempo asks the same physical gesture (a deliberate breath hold) and replaces the hardware with a $0 webcam.
 
 ## How it works
 

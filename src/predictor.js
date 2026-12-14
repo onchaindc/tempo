@@ -1,4 +1,4 @@
-// BreathBoard — word prediction (pure, dependency-free, harness-testable).
+// Tempo — word prediction (pure, dependency-free, harness-testable).
 // Uses a frequency-ranked English word list. Suggestions = prefix matches in
 // frequency order. Cheap, deterministic, and it is what lifts a breath scanner
 // from ~1-2 WPM to a sentence-per-minute demo.

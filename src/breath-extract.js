@@ -1,4 +1,4 @@
-// BreathBoard — SmartSpectra metrics adapter.
+// Tempo — SmartSpectra metrics adapter.
 //
 // INTEGRATION SEAM (the only place SDK data-shape assumptions live):
 // The SDK emits ('metrics', buf, tsUs); decodeMetrics(buf) turns the buffer

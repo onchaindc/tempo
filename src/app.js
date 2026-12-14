@@ -1,4 +1,4 @@
-// BreathBoard — app orchestration (renderer).
+// Tempo — app orchestration (renderer).
 //
 // SDK lifecycle follows the official @smartspectra/node-sdk Electron example:
 //   import { SmartSpectraSDK } from '@smartspectra/node-sdk/renderer';
@@ -33,11 +33,11 @@ const state = {
 };
 
 function loadSettings() {
-  try { return { scanMs: 900, holdMs: 1600, wordsEnabled: true, ...JSON.parse(localStorage.getItem('bb_settings') || '{}') }; }
+  try { return { scanMs: 900, holdMs: 1600, wordsEnabled: true, ...JSON.parse(localStorage.getItem('tempo_settings') || '{}') }; }
   catch { return { scanMs: 900, holdMs: 1600, wordsEnabled: true }; }
 }
 function saveSettings() {
-  localStorage.setItem('bb_settings', JSON.stringify(state.settings));
+  localStorage.setItem('tempo_settings', JSON.stringify(state.settings));
 }
 
 function show(panel) {

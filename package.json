@@ -1,5 +1,5 @@
 {
-  "name": "breathboard",
+  "name": "tempo",
   "version": "0.1.0",
   "description": "A webcam breath switch - sip-and-puff-style computer control with nothing but a camera. Presage SmartSpectra SDK Challenge Round Two entry.",
   "main": "main.js",

@@ -1,4 +1,4 @@
-// BreathBoard — HUD: live waveform, breath bar, SDK quality line, event log.
+// Tempo — HUD: live waveform, breath bar, SDK quality line, event log.
 export class Hud {
   constructor() {
     this.wave = document.getElementById('wave-live');

@@ -1,4 +1,4 @@
-// BreathBoard - Electron main process (ESM).
+// Tempo - Electron main process (ESM).
 // Deliberately minimal: the SmartSpectra SDK runs in the RENDERER process
 // via its official Electron entry (@smartspectra/node-sdk/renderer), exactly
 // as documented. This file only creates the window and grants camera access.
@@ -15,7 +15,7 @@ function createWindow() {
     minWidth: 1024,
     minHeight: 700,
     backgroundColor: '#0e1116',
-    title: 'BreathBoard',
+    title: 'Tempo',
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,

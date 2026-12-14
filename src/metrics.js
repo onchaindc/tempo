@@ -1,4 +1,4 @@
-// BreathBoard — session metrics + event log (pure, dependency-free).
+// Tempo — session metrics + event log (pure, dependency-free).
 // WPM, selections, holds, and a timestamped event log exportable as JSON.
 export class Metrics {
   constructor() {
@@ -63,7 +63,7 @@ export class Metrics {
     const blob = new Blob([JSON.stringify(this.summary(), null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `breathboard-session-${Date.now()}.json`;
+    a.download = `tempo-session-${Date.now()}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
   }

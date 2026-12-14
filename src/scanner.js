@@ -1,4 +1,4 @@
-// BreathBoard — auto-scanning keyboard (renderer DOM + engine).
+// Tempo — auto-scanning keyboard (renderer DOM + engine).
 //
 // Row-column scanning: the highlight cycles rows on a timer; a confirmed
 // breath hold selects the row, then columns cycle; a second hold commits the

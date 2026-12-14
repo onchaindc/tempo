@@ -1,4 +1,4 @@
-// BreathBoard — frequency-ranked English word list (communication-first).
+// Tempo — frequency-ranked English word list (communication-first).
 // Rank order = suggestion priority. Deliberately compact so it bundles fast.
 // Multi-word phrases ("thank you", "i need help") are intentional: chips that
 // commit several words in one breath hold are the biggest speed win for a
