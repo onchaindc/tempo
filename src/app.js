@@ -30,6 +30,11 @@ const state = {
   calibEnd: 0,
   settings: loadSettings(),
   sessionStart: 0,
+  demo: false,
+  demoTimer: null,
+  demoT0: 0,
+  demoLastValue: 0,
+  spaceDown: false,
 };
 
 function loadSettings() {
@@ -162,28 +167,74 @@ function buildScanner() {
   $('sentence-text').textContent = '';
 }
 
-// ---------- debug hook (off unless ?debug=1): lets you test the scanner
-// UI without the SDK. Never used for the demo; detector stays the only path.
-if (new URLSearchParams(location.search).get('debug') === '1') {
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && state.phase === 'typing' && state.detector) {
-      state.metrics.holdConfirmed(state.settings.holdMs, 1);
-      state.scanner.select();
-      state.hud.updateCards(state.metrics);
-    }
-  });
+// ---------- demo mode (no camera, no API key) ----------
+// Feeds a synthetic breathing waveform through the SAME detector → scanner →
+// HUD pipeline that SDK data takes. Press-and-hold SPACE freezes the signal
+// flat — exactly what a deliberate breath hold looks like to the detector —
+// so demo mode exercises the real detection logic, not a shortcut around it.
+const DEMO_SAMPLE_MS = 50; // 20 Hz, matches the harness sample rate
+
+function demoBreath(tMs) {
+  const period = 4300, pause = 350;
+  const phase = tMs % period;
+  const base = phase > period - pause ? 0 : 0.5 - 0.5 * Math.cos((2 * Math.PI * tMs) / period);
+  return base + (Math.random() - 0.5) * 0.02;
 }
+
+function demoSample() {
+  const t = Date.now() - state.demoT0;
+  const value = state.spaceDown ? state.demoLastValue : demoBreath(t);
+  state.demoLastValue = value;
+  return { tUs: t * 1000, value };
+}
+
+function startDemo() {
+  state.demo = true;
+  state.demoT0 = Date.now();
+  state.demoLastValue = 0;
+  // Calibrate instantly on 12s of synthetic signal, then go straight to typing.
+  const buf = [];
+  for (let t = 0; t < 12000; t += DEMO_SAMPLE_MS) buf.push({ tUs: t * 1000, value: demoBreath(t) });
+  buildScanner();
+  state.detector = new BreathDetector({ holdMs: state.settings.holdMs });
+  const ok = state.detector.calibrate(buf);
+  state.sessionStart = Date.now();
+  state.metrics.reset();
+  state.scanner.reset();
+  show('typing');
+  state.scanner.start();
+  state.demoTimer = setInterval(() => onBreathSample(demoSample()), DEMO_SAMPLE_MS);
+  state.hud.setStatus(ok
+    ? 'demo signal — press and hold SPACE to click (no camera needed)'
+    : 'demo signal — calibration failed (unexpected)');
+  state.hud.logLine(`demo mode: calibrated on synthetic signal (amplitude ${state.detector.calibRange.toFixed(3)})`);
+}
+
+window.addEventListener('keydown', (e) => {
+  if (!state.demo || state.phase !== 'typing') return;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (!e.repeat) state.spaceDown = true;
+  }
+});
+window.addEventListener('keyup', (e) => {
+  if (e.code === 'Space') state.spaceDown = false;
+});
+$('demo-btn').addEventListener('click', () => {
+  $('landing-error').hidden = true;
+  startDemo();
+});
 
 // ---------- UI wiring ----------
 $('start-btn').addEventListener('click', () => {
-  const key = $('api-key').value.trim() || localStorage.getItem('bb_api_key') || '';
+  const key = $('api-key').value.trim() || localStorage.getItem('tempo_api_key') || '';
   if (!key) {
     const el = $('landing-error');
     el.hidden = false;
     el.textContent = 'Paste your SmartSpectra API key (get one at physiology.presagetech.com).';
     return;
   }
-  localStorage.setItem('bb_api_key', key);
+  localStorage.setItem('tempo_api_key', key);
   $('landing-error').hidden = true;
   try {
     ensureSdk(key);
@@ -241,7 +292,7 @@ $('export-btn').addEventListener('click', () => state.metrics.exportJson());
 
 // restore key if present
 (() => {
-  const k = localStorage.getItem('bb_api_key');
+  const k = localStorage.getItem('tempo_api_key');
   if (k) $('api-key').value = k;
   state.hud.setStatus('waiting for API key');
 })();

@@ -24,7 +24,8 @@ npm start
 ```
 
 - Node 20+. First run downloads Electron and the SmartSpectra native runtime.
-- You need a SmartSpectra API key ([physiology.presagetech.com](https://physiology.presagetech.com)). It is stored in localStorage on your machine and sent only to Presage's endpoints by the SDK itself.
+- **No API key yet?** Click **Try the demo signal** on the start screen. A synthetic breath waveform drives the full detector → scanner → HUD pipeline; press and hold SPACE to simulate a deliberate breath hold. This exercises the real detection logic — no shortcut, no key, no camera.
+- You need a SmartSpectra API key ([physiology.presagetech.com](https://physiology.presagetech.com)) for the camera path. It is stored in localStorage on your machine and sent only to Presage's endpoints by the SDK itself.
 - Sit at arm's length from the camera, face lit, then paste your key and press **Calibrate & start**. Breathe normally during calibration; hold your breath ~2 s to click.
 - Settings (gear icon): scan speed, hold time, word prediction on/off, session JSON export.
 
@@ -54,7 +55,7 @@ Latest results (`node harness/run.mjs`, detector config: hold 1600 ms, window 40
 - **~2 s hold to click.** Reliability was chosen over speed: the hold threshold must sit above the natural flat zone of slow deep breathing, or normal breaths fake clicks. Sip-and-puff hardware clicks in ~0.3 s; we cannot, honestly, match that today.
 - **Body movement is the hardest case** (S4). Mitigations: the level-drift guard, the SDK's own quality flags shown on screen, and recalibration after posture changes. Talking and quiet rest are clean (0 false triggers).
 - **Single-switch input only in v1.** No puff-equivalent yet; wrong-row selections cost one extra scan cycle. A hold-Morse mode (dot/dash) is the planned expert path.
-- A `?debug=1` URL flag enables an Enter-key click for UI testing — it is never part of the input path.
+- **Demo mode for keyless testing.** The start screen's demo signal runs the same pipeline as live data, so scanner, HUD and detector behavior can be verified before an API key is available.
 
 ## Architecture
 
