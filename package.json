@@ -20,5 +20,11 @@
   "engines": {
     "node": ">=20"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "allowScripts": {
+    "electron": true,
+    "koffi": true,
+    "esbuild": true,
+    "protobufjs": true
+  }
 }
