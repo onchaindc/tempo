@@ -30,7 +30,7 @@ npm start
 
 ## Detector test harness
 
-`npm run harness` feeds scripted synthetic breathing streams — including noise, speech, body movement, and slow deep breathing — through the **same detector the app uses**, and gates the results in CI. Deterministic (seeded), zero dependencies.
+`npm run harness` feeds scripted synthetic breathing streams — including noise, speech, body movement, and slow deep breathing — through the **same detector the app uses**, and gates the results — CI-ready (copy `docs/ci.yml` to `.github/workflows/` to gate every push). Deterministic (seeded), zero dependencies.
 
 Latest results (`node harness/run.mjs`, detector config: hold 1600 ms, window 400 ms):
 
@@ -68,7 +68,7 @@ src/predictor.js   word prediction (pure, harness-testable)
 src/words.js       frequency-ranked communication-first word list
 src/hud.js         waveform strip, breath bar, SDK quality line, event log
 src/metrics.js     WPM / selections / holds + JSON session export
-harness/run.mjs    synthetic-signal detector harness (CI gate)
+harness/run.mjs    synthetic-signal detector harness (CI-ready gate, see docs/ci.yml)
 ```
 
 The SDK integration follows the official Electron renderer example: `SmartSpectraSDK` from `@smartspectra/node-sdk/renderer` with `streamAvailable` → video element, `metrics` → `decodeMetrics` → breathing waveform, `validationStatus` → on-screen quality line, `error` → surfaced in the UI. If an SDK update changes the decoded metrics shape, the fix belongs in `src/breath-extract.js` and nowhere else.

@@ -1,3 +1,4 @@
+# To activate CI on GitHub: copy this file to .github/workflows/ci.yml (push tokens need the `workflow` scope), or add it via the web UI: Add file -> Create new file -> .github/workflows/ci.yml.
 name: detector-harness
 
 on: [push, pull_request]
