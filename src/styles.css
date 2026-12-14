@@ -30,6 +30,7 @@ body {
   width: 200px; height: 150px; object-fit: cover;
   border: 1px solid var(--line); border-radius: 8px;
   transform: scaleX(-1); background: #000; z-index: 5;
+  visibility: hidden; /* shown only once a real stream arrives */
 }
 header {
   grid-area: header;

@@ -1,17 +1,11 @@
 // Tempo — app orchestration (renderer).
 //
-// SDK lifecycle follows the official @smartspectra/node-sdk Electron example:
-//   import { SmartSpectraSDK } from '@smartspectra/node-sdk/renderer';
-//   sdk.on('streamAvailable', stream => videoEl.srcObject = stream)
-//   sdk.on('metrics', (buf, ts) => decodeMetrics(buf))
-//   sdk.on('validationStatus', (code, ts, hint) => ...)
-//   sdk.on('error', (code, msg, retryable) => ...)
-//   await sdk.start(); ... await sdk.stop(); sdk.destroy();
 // Electron-safe SDK surfaces only: the renderer entry (class + metric
 // constants — no koffi/FFI machinery) and the pure-protobuf messages module
 // (decodeMetrics). The core entry '@smartspectra/node-sdk' pulls in the
 // native engine and must NEVER be imported from the renderer; the engine
-// runs in the main process (see main.js bindSmartSpectraIpc).
+// runs in the main process (see main.js bindSmartSpectraIpc), and SDK
+// callbacks arrive over the preload bridge.
 import { SmartSpectraSDK, breathingMetrics, cardioMetrics } from '@smartspectra/node-sdk/renderer';
 import { decodeMetrics } from '@smartspectra/node-sdk/messages';
 
@@ -40,6 +34,10 @@ const state = {
   demoT0: 0,
   demoLastValue: 0,
   spaceDown: false,
+  sdkRunning: false,
+  calibWatchdog: null,
+  diagLogged: false,
+  rateLogged: false,
 };
 
 function loadSettings() {
@@ -57,6 +55,16 @@ function show(panel) {
   state.phase = panel === 'calibration' ? 'calibrating' : panel;
 }
 
+/** Compact, loggable description of an unknown decoded-metrics shape. */
+function describeDecoded(decoded) {
+  try {
+    if (decoded === null || typeof decoded !== 'object') return String(typeof decoded);
+    const keys = Object.keys(decoded);
+    if (keys.length <= 12) return `keys [${keys.join(', ')}]`;
+    return `keys [${keys.slice(0, 12).join(', ')}, …+${keys.length - 12} more]`;
+  } catch { return '(unprintable)'; }
+}
+
 // ---------- SDK wiring ----------
 function ensureSdk(apiKey) {
   if (state.sdk) return state.sdk;
@@ -65,12 +73,28 @@ function ensureSdk(apiKey) {
     requestedMetrics: [...breathingMetrics, ...cardioMetrics],
   });
 
-  sdk.on('streamAvailable', (stream) => { $('camera').srcObject = stream; });
+  sdk.on('streamAvailable', (stream) => {
+    const cam = $('camera');
+    cam.srcObject = stream;
+    cam.style.visibility = 'visible'; // hidden until a real stream arrives
+  });
 
   sdk.on('metrics', (buf, ts) => {
     try {
       const decoded = decodeMetrics(buf);
-      const { samples } = extractBreathing(decoded, ts);
+      const { samples, rate } = extractBreathing(decoded, ts);
+      if (samples.length === 0 && !state.diagLogged) {
+        // First live-run diagnostic: if the decoded shape has no breathing
+        // waveform under the keys breath-extract.js knows, log what the SDK
+        // actually sent so the seam can be fixed in one edit.
+        state.diagLogged = true;
+        state.hud.error('no breathing waveform found in SDK metrics (see event log)');
+        state.hud.logLine(`no breathing samples in decoded metrics — shape: ${describeDecoded(decoded)}`);
+      }
+      if (rate !== null && !state.rateLogged) {
+        state.rateLogged = true;
+        state.hud.logLine(`SDK breathing rate: ${Number(rate).toFixed(1)} breaths/min`);
+      }
       for (const s of samples) onBreathSample(s);
     } catch (e) {
       state.hud.error(`metrics decode failed: ${e && e.message}`);
@@ -123,9 +147,24 @@ function startCalibration() {
   $('calib-count').textContent = String(Math.ceil(CALIB_MS / 1000));
   show('calibration');
   state.hud.setStatus('calibrating — breathe normally, sit still');
+  // Watchdog: calibration NEEDS samples. Silence means something is wrong
+  // upstream (invalid key, camera busy, face not visible, decode mismatch) —
+  // never let it freeze silently.
+  if (state.calibWatchdog) clearTimeout(state.calibWatchdog);
+  state.calibWatchdog = setTimeout(() => {
+    if (state.phase === 'calibrating' && state.calibBuf.length === 0 && !state.demo) {
+      state.hud.logLine('watchdog: zero samples 6s into calibration');
+      state.hud.setStatus('no breathing data arriving — see event log');
+      show('landing');
+      const el = $('landing-error');
+      el.hidden = false;
+      el.textContent = 'No breathing data arrived. Check the event log: is the API key valid? Is the camera free and your face visible? If the log says "no breathing samples … shape:", the SDK field names moved — see README, breath-extract.js.';
+    }
+  }, 6000);
 }
 
 function finishCalibration() {
+  if (state.calibWatchdog) { clearTimeout(state.calibWatchdog); state.calibWatchdog = null; }
   const ok = state.detector.calibrate(state.calibBuf);
   if (!ok) {
     state.hud.setStatus('calibration failed — signal too flat. Check lighting/face, then recalibrate.');
@@ -245,11 +284,16 @@ $('start-btn').addEventListener('click', () => {
   $('landing-error').hidden = true;
   try {
     ensureSdk(key);
-    Promise.resolve(state.sdk.start()).catch((e) => {
-      const el = $('landing-error');
-      el.hidden = false;
-      el.textContent = `SDK start failed: ${e && e.message}`;
-    });
+    if (!state.sdkRunning) {
+      state.sdkRunning = true;
+      Promise.resolve(state.sdk.start()).catch((e) => {
+        state.sdkRunning = false;
+        show('landing');
+        const el = $('landing-error');
+        el.hidden = false;
+        el.textContent = `SDK start failed: ${e && e.message}`;
+      });
+    }
     buildScanner();
     startCalibration();
   } catch (e) {
@@ -275,6 +319,14 @@ $('home-btn').addEventListener('click', () => {
   state.demo = false;
   state.spaceDown = false;
   if (state.scanner) state.scanner.stop();
+  if (state.sdk && state.sdkRunning) {
+    // Release the camera: back to start = engine stops, camera light off.
+    state.sdkRunning = false;
+    Promise.resolve(state.sdk.stop()).catch(() => {});
+    const cam = $('camera');
+    cam.srcObject = null;
+    cam.style.visibility = 'hidden';
+  }
   state.hud.setStatus('waiting for API key');
   show('landing');
 });

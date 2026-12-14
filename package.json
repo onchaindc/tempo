@@ -11,7 +11,7 @@
     "test": "node harness/run.mjs"
   },
   "dependencies": {
-    "@smartspectra/node-sdk": "latest"
+    "@smartspectra/node-sdk": "3.5.0"
   },
   "devDependencies": {
     "electron": "^33.0.0",

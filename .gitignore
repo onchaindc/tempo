@@ -4,3 +4,8 @@ dist/
 *.local.json
 .DS_Store
 npm-debug.log*
+
+# crash dumps from dev environments
+core
+core.*
+*.core
